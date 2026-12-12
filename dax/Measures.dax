@@ -1,0 +1,275 @@
+// =====================================================================
+//  HR ATTRITION - DAX MEASURES  (all written with VAR / RETURN)
+//  Create a measures table first:  Home > Enter data > name it "_Measures"
+//  Then for each measure: select _Measures > New measure > paste.
+//  Expected value (whole company, no filters) is written after each one.
+// =====================================================================
+
+
+// ---------------------------------------------------------------------
+// 1. CORE HEADCOUNT
+// ---------------------------------------------------------------------
+
+Total Employees =
+VAR EmployeeRows = COUNTROWS ( FactEmployee )
+RETURN
+    EmployeeRows
+// Expected: 1,470
+// (No COALESCE here on purpose: BLANK lets tables hide empty rows.)
+
+Attrition Count =
+VAR LeftEmployees =
+    CALCULATE ( COUNTROWS ( FactEmployee ), FactEmployee[AttritionFlag] = 1 )
+RETURN
+    COALESCE ( LeftEmployees, 0 )
+// Expected: 237
+
+Active Employees =
+VAR TotalHeadcount = [Total Employees]
+VAR Leavers = [Attrition Count]
+RETURN
+    TotalHeadcount - Leavers
+// Expected: 1,233
+
+
+// ---------------------------------------------------------------------
+// 2. RATES
+// ---------------------------------------------------------------------
+
+Attrition Rate % =
+VAR Leavers = [Attrition Count]
+VAR TotalHeadcount = [Total Employees]
+RETURN
+    DIVIDE ( Leavers, TotalHeadcount )
+// Expected: 16.1%   (Format: Percentage, 1 decimal)
+
+Retention Rate % =
+VAR Rate = [Attrition Rate %]
+RETURN
+    IF ( NOT ISBLANK ( Rate ), 1 - Rate )
+// Expected: 83.9%
+
+Company Attrition Rate % =
+// Ignores every filter/slicer -> fixed benchmark line
+VAR AllLeavers = CALCULATE ( [Attrition Count], REMOVEFILTERS () )
+VAR AllEmployees = CALCULATE ( [Total Employees], REMOVEFILTERS () )
+RETURN
+    DIVIDE ( AllLeavers, AllEmployees )
+// Expected: 16.1% everywhere
+
+Attrition Rate vs Company (pp) =
+// Positive = this group loses people faster than the company average
+VAR GroupRate = [Attrition Rate %]
+VAR Benchmark = [Company Attrition Rate %]
+RETURN
+    IF ( NOT ISBLANK ( GroupRate ), GroupRate - Benchmark )
+// Example: Sales Representative -> +23.6 pp
+
+Attrition Rate Color =
+// Use in Conditional formatting > Field value (red / amber / green)
+VAR GroupRate = [Attrition Rate %]
+VAR Benchmark = [Company Attrition Rate %]
+RETURN
+    SWITCH (
+        TRUE (),
+        ISBLANK ( GroupRate ), BLANK (),
+        GroupRate >= Benchmark * 1.5, "#D64545",   // 50%+ above average
+        GroupRate > Benchmark, "#E8A33D",          // above average
+        "#3A8D5C"                                  // at or below average
+    )
+
+
+// ---------------------------------------------------------------------
+// 3. OVERTIME DRIVER
+// ---------------------------------------------------------------------
+
+Overtime Attrition Rate % =
+VAR Result =
+    CALCULATE ( [Attrition Rate %], FactEmployee[OverTimeFlag] = 1 )
+RETURN
+    Result
+// Expected: 30.5%
+
+No Overtime Attrition Rate % =
+VAR Result =
+    CALCULATE ( [Attrition Rate %], FactEmployee[OverTimeFlag] = 0 )
+RETURN
+    Result
+// Expected: 10.4%
+
+Overtime Risk Multiplier =
+// "Employees who work overtime leave X times more often"
+VAR WithOT = [Overtime Attrition Rate %]
+VAR WithoutOT = [No Overtime Attrition Rate %]
+RETURN
+    DIVIDE ( WithOT, WithoutOT )
+// Expected: 2.9x   (Format: 0.0"x")
+
+
+// ---------------------------------------------------------------------
+// 4. INCOME
+// ---------------------------------------------------------------------
+
+Avg Monthly Income =
+VAR Result = AVERAGE ( FactEmployee[MonthlyIncome] )
+RETURN
+    Result
+// Expected: 6,503
+
+Avg Income - Left =
+VAR Result =
+    CALCULATE ( [Avg Monthly Income], FactEmployee[AttritionFlag] = 1 )
+RETURN
+    Result
+// Expected: 4,787
+
+Avg Income - Stayed =
+VAR Result =
+    CALCULATE ( [Avg Monthly Income], FactEmployee[AttritionFlag] = 0 )
+RETURN
+    Result
+// Expected: 6,833
+
+Income Gap Left vs Stayed % =
+VAR IncomeLeft = [Avg Income - Left]
+VAR IncomeStayed = [Avg Income - Stayed]
+RETURN
+    DIVIDE ( IncomeLeft - IncomeStayed, IncomeStayed )
+// Expected: -29.9%  (leavers earned ~30% less)
+
+
+// ---------------------------------------------------------------------
+// 5. TENURE / EARLY ATTRITION
+// ---------------------------------------------------------------------
+
+Early Attrition Count =
+VAR EarlyLeavers =
+    CALCULATE ( [Attrition Count], FactEmployee[YearsAtCompany] <= 2 )
+RETURN
+    COALESCE ( EarlyLeavers, 0 )
+// Expected: 102
+
+Early Attrition Share % =
+// Share of all leavers who left within their first 2 years
+VAR EarlyLeavers = [Early Attrition Count]
+VAR AllLeavers = [Attrition Count]
+RETURN
+    DIVIDE ( EarlyLeavers, AllLeavers )
+// Expected: 43.0%
+
+Avg Tenure - Left =
+VAR Result =
+    CALCULATE ( AVERAGE ( FactEmployee[YearsAtCompany] ), FactEmployee[AttritionFlag] = 1 )
+RETURN
+    Result
+// Expected: 5.1 years  (Stayed: 7.4)
+
+
+// ---------------------------------------------------------------------
+// 6. COST OF ATTRITION (business impact)
+// ---------------------------------------------------------------------
+
+Estimated Attrition Cost =
+// ASSUMPTION: replacing an employee costs ~50% of annual salary
+// (recruiting + onboarding + lost productivity). State it in the deck.
+VAR ReplacementCostFactor = 0.5
+VAR AnnualSalaryOfLeavers =
+    CALCULATE (
+        SUMX ( FactEmployee, FactEmployee[MonthlyIncome] * 12 ),
+        FactEmployee[AttritionFlag] = 1
+    )
+RETURN
+    AnnualSalaryOfLeavers * ReplacementCostFactor
+// Expected: 6,807,246
+
+
+// ---------------------------------------------------------------------
+// 7. RISK  (uses the calculated column FactEmployee[Risk Score])
+// ---------------------------------------------------------------------
+
+High Risk Active Employees =
+// Current employees with 4+ risk factors -> retention watch-list
+VAR RiskThreshold = 4
+VAR AtRisk =
+    FILTER (
+        FactEmployee,
+        FactEmployee[AttritionFlag] = 0
+            && FactEmployee[Risk Score] >= RiskThreshold
+    )
+RETURN
+    COALESCE ( COUNTROWS ( AtRisk ), 0 )
+// Expected: 124
+
+Attrition Rate - High Risk Group % =
+// Proves the score works: how many of the 4+ group actually left
+VAR RiskThreshold = 4
+VAR Result =
+    CALCULATE ( [Attrition Rate %], FactEmployee[Risk Score] >= RiskThreshold )
+RETURN
+    Result
+// Expected: 48.8%  (vs 16.1% company)
+
+Employee Risk Score =
+// Used in the watch-list table (one row per employee)
+VAR Score = MAX ( FactEmployee[Risk Score] )
+RETURN
+    Score
+
+
+// ---------------------------------------------------------------------
+// 8. OUTLIERS  (IQR / box-plot rule)
+// ---------------------------------------------------------------------
+
+Income Outlier Count =
+VAR Q1 = PERCENTILE.INC ( FactEmployee[MonthlyIncome], 0.25 )
+VAR Q3 = PERCENTILE.INC ( FactEmployee[MonthlyIncome], 0.75 )
+VAR IQR = Q3 - Q1
+VAR UpperFence = Q3 + 1.5 * IQR
+VAR LowerFence = Q1 - 1.5 * IQR
+VAR Outliers =
+    FILTER (
+        FactEmployee,
+        FactEmployee[MonthlyIncome] > UpperFence
+            || FactEmployee[MonthlyIncome] < LowerFence
+    )
+RETURN
+    COALESCE ( COUNTROWS ( Outliers ), 0 )
+// Expected: 114  (Upper fence = 16,581)
+
+Income Upper Fence =
+VAR Q1 = PERCENTILE.INC ( FactEmployee[MonthlyIncome], 0.25 )
+VAR Q3 = PERCENTILE.INC ( FactEmployee[MonthlyIncome], 0.75 )
+RETURN
+    Q3 + 1.5 * ( Q3 - Q1 )
+// Expected: 16,581
+
+
+// ---------------------------------------------------------------------
+// 9. RANKING & DYNAMIC TEXT (for titles / cards)
+// ---------------------------------------------------------------------
+
+Job Role Attrition Rank =
+VAR IsSingleRole = HASONEVALUE ( DimJobRole[JobRole] )
+VAR RankValue =
+    RANKX ( ALLSELECTED ( DimJobRole[JobRole] ), [Attrition Rate %], , DESC, DENSE )
+RETURN
+    IF ( IsSingleRole, RankValue )
+// Sales Representative = 1
+
+Top Attrition Role Text =
+VAR TopRole =
+    TOPN ( 1, ALLSELECTED ( DimJobRole[JobRole] ), [Attrition Rate %], DESC )
+VAR RoleName = MAXX ( TopRole, DimJobRole[JobRole] )
+VAR RoleRate = MAXX ( TopRole, [Attrition Rate %] )
+RETURN
+    "Highest attrition: " & RoleName & " (" & FORMAT ( RoleRate, "0.0%" ) & ")"
+// Expected: "Highest attrition: Sales Representative (39.8%)"
+
+Dashboard Subtitle =
+VAR Leavers = [Attrition Count]
+VAR Headcount = [Total Employees]
+VAR Rate = [Attrition Rate %]
+RETURN
+    FORMAT ( Leavers, "#,0" ) & " of " & FORMAT ( Headcount, "#,0" )
+        & " employees left (" & FORMAT ( Rate, "0.0%" ) & ")"
+// Expected: "237 of 1,470 employees left (16.1%)"

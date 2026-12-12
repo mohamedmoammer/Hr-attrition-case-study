@@ -1,0 +1,54 @@
+// =====================================================================
+//  CALCULATED COLUMNS  (Table view > select FactEmployee > New column)
+// =====================================================================
+
+// ---------------------------------------------------------------------
+// Risk Score (0-7): one point for each known attrition driver.
+// Each factor was chosen because its attrition rate is far above the
+// 16.1% company average in the exploration step.
+// Validation on this data: score 4+ -> 48.8% left, score 0 -> 4.0% left.
+// ---------------------------------------------------------------------
+Risk Score =
+VAR IsOverTime        = FactEmployee[OverTimeFlag] = 1                  // 30.5% vs 10.4%
+VAR IsEntryLevel      = FactEmployee[JobLevel] = 1                      // 26.3%
+VAR HasNoStock        = FactEmployee[StockOptionLevel] = 0              // 24.4%
+VAR IsNewJoiner       = FactEmployee[YearsAtCompany] <= 2               // early tenure
+VAR LowJobSat         = FactEmployee[JobSatisfaction] = 1               // 22.8%
+VAR LowEnvSat         = FactEmployee[EnvironmentSatisfaction] = 1       // 25.4%
+VAR IsSingle          = RELATED ( DimEmployee[MaritalStatus] ) = "Single" // 25.5%
+RETURN
+    INT ( IsOverTime ) + INT ( IsEntryLevel ) + INT ( HasNoStock )
+        + INT ( IsNewJoiner ) + INT ( LowJobSat ) + INT ( LowEnvSat )
+        + INT ( IsSingle )
+
+
+// ---------------------------------------------------------------------
+// Risk Band: readable label for visuals / slicers
+// ---------------------------------------------------------------------
+Risk Band =
+VAR Score = FactEmployee[Risk Score]
+RETURN
+    SWITCH (
+        TRUE (),
+        Score >= 4, "High (4+)",
+        Score >= 2, "Medium (2-3)",
+        "Low (0-1)"
+    )
+
+
+// Sort helper for Risk Band (Column tools > Sort by column)
+Risk Band Sort =
+VAR Score = FactEmployee[Risk Score]
+RETURN
+    SWITCH ( TRUE (), Score >= 4, 3, Score >= 2, 2, 1 )
+
+
+// ---------------------------------------------------------------------
+// Income outlier flag (IQR rule computed over the whole table)
+// ---------------------------------------------------------------------
+Is Income Outlier =
+VAR Q1 = PERCENTILE.INC ( FactEmployee[MonthlyIncome], 0.25 )
+VAR Q3 = PERCENTILE.INC ( FactEmployee[MonthlyIncome], 0.75 )
+VAR UpperFence = Q3 + 1.5 * ( Q3 - Q1 )
+RETURN
+    IF ( FactEmployee[MonthlyIncome] > UpperFence, "Outlier (High)", "Normal" )
