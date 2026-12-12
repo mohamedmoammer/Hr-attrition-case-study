@@ -1,0 +1,67 @@
+table DimBusinessTravel
+	lineageTag: 02352f4c-edb8-5e4a-90ad-4842e99eea3c
+
+	column BusinessTravelKey
+		dataType: int64
+		isHidden
+		lineageTag: 09bc9ec3-7d32-50df-b4d2-c7ec91768b27
+		summarizeBy: none
+		sourceColumn: BusinessTravelKey
+
+		annotation SummarizationSetBy = User
+
+	column BusinessTravel
+		dataType: string
+		lineageTag: 32e08da7-5dfb-5366-a924-e078822ffd08
+		summarizeBy: none
+		sourceColumn: BusinessTravel
+
+		annotation SummarizationSetBy = User
+
+	column TravelFrequency
+		dataType: string
+		lineageTag: a16bc410-8621-5197-ad69-c6d7914ad94d
+		summarizeBy: none
+		sourceColumn: TravelFrequency
+		sortByColumn: TravelSort
+
+		annotation SummarizationSetBy = User
+
+	column TravelSort
+		dataType: int64
+		isHidden
+		lineageTag: a04767b3-a67b-5b96-99c2-04d04152a279
+		summarizeBy: none
+		sourceColumn: TravelSort
+
+		annotation SummarizationSetBy = User
+
+	partition DimBusinessTravel = m
+		mode: import
+		source =
+				let
+				    Source = HR_Raw,
+				    KeptColumn = Table.SelectColumns(Source, {"BusinessTravel"}),
+				    UniqueRows = Table.Distinct(KeptColumn),
+				    AddedSort = Table.AddColumn(
+				        UniqueRows,
+				        "TravelSort",
+				        each if [BusinessTravel] = "Non-Travel" then 1
+				             else if [BusinessTravel] = "Travel_Rarely" then 2
+				             else 3,
+				        Int64.Type
+				    ),
+				    AddedLabel = Table.AddColumn(
+				        AddedSort,
+				        "TravelFrequency",
+				        each Text.Replace([BusinessTravel], "Travel_", ""),   // "Rarely", "Frequently", "Non-Travel"
+				        type text
+				    ),
+				    Sorted = Table.Sort(AddedLabel, {{"TravelSort", Order.Ascending}}),
+				    AddedKey = Table.AddIndexColumn(Sorted, "BusinessTravelKey", 1, 1, Int64.Type),
+				    Reordered = Table.ReorderColumns(AddedKey, {"BusinessTravelKey", "BusinessTravel", "TravelFrequency", "TravelSort"})
+				in
+				    Reordered
+
+	annotation PBI_ResultType = Table
+

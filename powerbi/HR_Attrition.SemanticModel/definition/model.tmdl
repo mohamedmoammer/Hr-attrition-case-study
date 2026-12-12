@@ -1,0 +1,24 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_QueryOrder = ["DataFilePath","HR_Raw","DimDepartment","DimJobRole","DimEducationField","DimBusinessTravel","DimEmployee","FactEmployee"]
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table _Measures
+ref table DimDepartment
+ref table DimJobRole
+ref table DimEducationField
+ref table DimBusinessTravel
+ref table DimEmployee
+ref table FactEmployee
+
+ref cultureInfo en-US
+

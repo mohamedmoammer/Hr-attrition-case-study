@@ -1,0 +1,330 @@
+table FactEmployee
+	lineageTag: 3ce08031-c6ef-5046-b3ba-b4c533615095
+
+	column EmployeeNumber
+		dataType: int64
+		isHidden
+		lineageTag: 55ab0f4f-2c6f-57f9-b67d-2c66e3c22e14
+		summarizeBy: none
+		sourceColumn: EmployeeNumber
+
+		annotation SummarizationSetBy = User
+
+	column DepartmentKey
+		dataType: int64
+		isHidden
+		lineageTag: 7c58f490-5f61-539b-af89-724e62e69a1f
+		summarizeBy: none
+		sourceColumn: DepartmentKey
+
+		annotation SummarizationSetBy = User
+
+	column JobRoleKey
+		dataType: int64
+		isHidden
+		lineageTag: 11025f4f-8970-5ca9-82ee-d8602b80a57b
+		summarizeBy: none
+		sourceColumn: JobRoleKey
+
+		annotation SummarizationSetBy = User
+
+	column EducationFieldKey
+		dataType: int64
+		isHidden
+		lineageTag: 8e7e5646-3d9c-5e75-9c5d-b954b191089a
+		summarizeBy: none
+		sourceColumn: EducationFieldKey
+
+		annotation SummarizationSetBy = User
+
+	column BusinessTravelKey
+		dataType: int64
+		isHidden
+		lineageTag: e61ef16c-7f66-5875-94cd-f29590e2939a
+		summarizeBy: none
+		sourceColumn: BusinessTravelKey
+
+		annotation SummarizationSetBy = User
+
+	column AttritionFlag
+		dataType: int64
+		formatString: 0
+		lineageTag: 879fe4d4-bd5b-5323-b4eb-10ce914580fc
+		summarizeBy: none
+		sourceColumn: AttritionFlag
+
+		annotation SummarizationSetBy = User
+
+	column OverTimeFlag
+		dataType: int64
+		formatString: 0
+		lineageTag: 9df9108e-cab8-545e-8608-bbeeae090071
+		summarizeBy: none
+		sourceColumn: OverTimeFlag
+
+		annotation SummarizationSetBy = User
+
+	column Age
+		dataType: int64
+		formatString: 0
+		lineageTag: 1bda8f01-b998-5caf-89a7-68f269ca136f
+		summarizeBy: none
+		sourceColumn: Age
+
+		annotation SummarizationSetBy = User
+
+	column MonthlyIncome
+		dataType: int64
+		formatString: #,0
+		lineageTag: ddb788d3-4cbc-5f73-9937-251d2101b188
+		summarizeBy: none
+		sourceColumn: MonthlyIncome
+
+		annotation SummarizationSetBy = User
+
+	column PercentSalaryHike
+		dataType: int64
+		formatString: 0
+		lineageTag: 31be5009-7036-55bf-ab27-b2aa7425b223
+		summarizeBy: none
+		sourceColumn: PercentSalaryHike
+
+		annotation SummarizationSetBy = User
+
+	column JobLevel
+		dataType: int64
+		formatString: 0
+		lineageTag: 809acb27-0c20-5d06-9a89-ffc1ba0fed4e
+		summarizeBy: none
+		sourceColumn: JobLevel
+
+		annotation SummarizationSetBy = User
+
+	column StockOptionLevel
+		dataType: int64
+		formatString: 0
+		lineageTag: c13f8735-39b0-53aa-9040-c8a6a2b87224
+		summarizeBy: none
+		sourceColumn: StockOptionLevel
+
+		annotation SummarizationSetBy = User
+
+	column PerformanceRating
+		dataType: int64
+		formatString: 0
+		lineageTag: df09732d-0876-59d5-ae4e-a000c3262e2d
+		summarizeBy: none
+		sourceColumn: PerformanceRating
+
+		annotation SummarizationSetBy = User
+
+	column JobSatisfaction
+		dataType: int64
+		formatString: 0
+		lineageTag: babd709c-afed-5ba6-9b1d-7b54e2c837de
+		summarizeBy: none
+		sourceColumn: JobSatisfaction
+
+		annotation SummarizationSetBy = User
+
+	column EnvironmentSatisfaction
+		dataType: int64
+		formatString: 0
+		lineageTag: 23f9b96c-29c3-5f77-b5b5-5df6abe59e1a
+		summarizeBy: none
+		sourceColumn: EnvironmentSatisfaction
+
+		annotation SummarizationSetBy = User
+
+	column RelationshipSatisfaction
+		dataType: int64
+		formatString: 0
+		lineageTag: 09649f99-ebc5-5357-b073-fd0a2edb13d4
+		summarizeBy: none
+		sourceColumn: RelationshipSatisfaction
+
+		annotation SummarizationSetBy = User
+
+	column WorkLifeBalance
+		dataType: int64
+		formatString: 0
+		lineageTag: 34991a30-4b93-56fc-a8b3-336a72989c5f
+		summarizeBy: none
+		sourceColumn: WorkLifeBalance
+
+		annotation SummarizationSetBy = User
+
+	column JobInvolvement
+		dataType: int64
+		formatString: 0
+		lineageTag: 67cd77a8-8719-55fc-a68c-29c97e276f41
+		summarizeBy: none
+		sourceColumn: JobInvolvement
+
+		annotation SummarizationSetBy = User
+
+	column TrainingTimesLastYear
+		dataType: int64
+		formatString: 0
+		lineageTag: 01d10a1a-1aca-5340-892b-7f7f11d44fe9
+		summarizeBy: none
+		sourceColumn: TrainingTimesLastYear
+
+		annotation SummarizationSetBy = User
+
+	column DistanceFromHome
+		dataType: int64
+		formatString: 0
+		lineageTag: aa7f2952-7555-5111-a0b8-0b43e1b5d700
+		summarizeBy: none
+		sourceColumn: DistanceFromHome
+
+		annotation SummarizationSetBy = User
+
+	column NumCompaniesWorked
+		dataType: int64
+		formatString: 0
+		lineageTag: e9a6088d-173b-5af4-8175-71d72f9e0443
+		summarizeBy: none
+		sourceColumn: NumCompaniesWorked
+
+		annotation SummarizationSetBy = User
+
+	column TotalWorkingYears
+		dataType: int64
+		formatString: 0
+		lineageTag: 79361314-44ee-5536-9002-a230071f2dc5
+		summarizeBy: none
+		sourceColumn: TotalWorkingYears
+
+		annotation SummarizationSetBy = User
+
+	column YearsAtCompany
+		dataType: int64
+		formatString: 0
+		lineageTag: 25cdde37-2f4c-599e-a928-42e165750cd9
+		summarizeBy: none
+		sourceColumn: YearsAtCompany
+
+		annotation SummarizationSetBy = User
+
+	column YearsInCurrentRole
+		dataType: int64
+		formatString: 0
+		lineageTag: 19d5a396-7916-5fc9-9d67-d677bbca9d29
+		summarizeBy: none
+		sourceColumn: YearsInCurrentRole
+
+		annotation SummarizationSetBy = User
+
+	column YearsSinceLastPromotion
+		dataType: int64
+		formatString: 0
+		lineageTag: d69ac204-1472-5709-8cae-bdd164f95020
+		summarizeBy: none
+		sourceColumn: YearsSinceLastPromotion
+
+		annotation SummarizationSetBy = User
+
+	column YearsWithCurrManager
+		dataType: int64
+		formatString: 0
+		lineageTag: 8eb2d1f1-9f01-561e-9550-ef482c96f571
+		summarizeBy: none
+		sourceColumn: YearsWithCurrManager
+
+		annotation SummarizationSetBy = User
+
+	column 'Risk Score' =
+			VAR IsOverTime = FactEmployee[OverTimeFlag] = 1
+			VAR IsEntryLevel = FactEmployee[JobLevel] = 1
+			VAR HasNoStock = FactEmployee[StockOptionLevel] = 0
+			VAR IsNewJoiner = FactEmployee[YearsAtCompany] <= 2
+			VAR LowJobSat = FactEmployee[JobSatisfaction] = 1
+			VAR LowEnvSat = FactEmployee[EnvironmentSatisfaction] = 1
+			VAR IsSingle = RELATED ( DimEmployee[MaritalStatus] ) = "Single"
+			RETURN
+			    INT ( IsOverTime ) + INT ( IsEntryLevel ) + INT ( HasNoStock )
+			        + INT ( IsNewJoiner ) + INT ( LowJobSat ) + INT ( LowEnvSat )
+			        + INT ( IsSingle )
+		dataType: int64
+		formatString: 0
+		lineageTag: c010fc78-f933-5f38-9cbd-c4acb50fad24
+		summarizeBy: none
+
+		annotation SummarizationSetBy = User
+
+	column 'Risk Band' =
+			VAR Score = FactEmployee[Risk Score]
+			RETURN
+			    SWITCH ( TRUE (), Score >= 4, "High (4+)", Score >= 2, "Medium (2-3)", "Low (0-1)" )
+		dataType: string
+		lineageTag: 364f10be-0fe3-5558-9425-9077a8021e53
+		summarizeBy: none
+		sortByColumn: 'Risk Band Sort'
+
+		annotation SummarizationSetBy = User
+
+	column 'Risk Band Sort' =
+			VAR Score = FactEmployee[Risk Score]
+			RETURN
+			    SWITCH ( TRUE (), Score >= 4, 3, Score >= 2, 2, 1 )
+		dataType: int64
+		isHidden
+		lineageTag: 2d9073f7-f1ff-55c1-8557-6f4122bed59c
+		summarizeBy: none
+
+		annotation SummarizationSetBy = User
+
+	column 'Is Income Outlier' =
+			VAR Q1 = PERCENTILE.INC ( FactEmployee[MonthlyIncome], 0.25 )
+			VAR Q3 = PERCENTILE.INC ( FactEmployee[MonthlyIncome], 0.75 )
+			VAR UpperFence = Q3 + 1.5 * ( Q3 - Q1 )
+			RETURN
+			    IF ( FactEmployee[MonthlyIncome] > UpperFence, "Outlier (High)", "Normal" )
+		dataType: string
+		lineageTag: 6878246e-6611-514a-b50e-0c4175ad9ef2
+		summarizeBy: none
+
+		annotation SummarizationSetBy = User
+
+	partition FactEmployee = m
+		mode: import
+		source =
+				let
+				    Source = HR_Raw,
+				    MergeDept = Table.NestedJoin(Source, {"Department"}, DimDepartment, {"Department"}, "Dept", JoinKind.LeftOuter),
+				    ExpandDept = Table.ExpandTableColumn(MergeDept, "Dept", {"DepartmentKey"}),
+				    MergeRole = Table.NestedJoin(ExpandDept, {"JobRole"}, DimJobRole, {"JobRole"}, "Role", JoinKind.LeftOuter),
+				    ExpandRole = Table.ExpandTableColumn(MergeRole, "Role", {"JobRoleKey"}),
+				    MergeEdu = Table.NestedJoin(ExpandRole, {"EducationField"}, DimEducationField, {"EducationField"}, "Edu", JoinKind.LeftOuter),
+				    ExpandEdu = Table.ExpandTableColumn(MergeEdu, "Edu", {"EducationFieldKey"}),
+				    MergeTravel = Table.NestedJoin(ExpandEdu, {"BusinessTravel"}, DimBusinessTravel, {"BusinessTravel"}, "Trv", JoinKind.LeftOuter),
+				    ExpandTravel = Table.ExpandTableColumn(MergeTravel, "Trv", {"BusinessTravelKey"}),
+				    AddAttritionFlag = Table.AddColumn(ExpandTravel, "AttritionFlag",
+				        each if [Attrition] = "Yes" then 1 else 0, Int64.Type),
+				    AddOverTimeFlag = Table.AddColumn(AddAttritionFlag, "OverTimeFlag",
+				        each if [OverTime] = "Yes" then 1 else 0, Int64.Type),
+				    Final = Table.SelectColumns(
+				        AddOverTimeFlag,
+				        {
+				            "EmployeeNumber", "DepartmentKey", "JobRoleKey", "EducationFieldKey", "BusinessTravelKey",
+				            "AttritionFlag", "OverTimeFlag",
+				            "Age", "MonthlyIncome", "PercentSalaryHike", "JobLevel", "StockOptionLevel", "PerformanceRating",
+				            "JobSatisfaction", "EnvironmentSatisfaction", "RelationshipSatisfaction", "WorkLifeBalance", "JobInvolvement",
+				            "TrainingTimesLastYear", "DistanceFromHome", "NumCompaniesWorked",
+				            "TotalWorkingYears", "YearsAtCompany", "YearsInCurrentRole", "YearsSinceLastPromotion", "YearsWithCurrManager"
+				        }
+				    ),
+				    TypedKeys = Table.TransformColumnTypes(
+				        Final,
+				        {
+				            {"DepartmentKey", Int64.Type}, {"JobRoleKey", Int64.Type},
+				            {"EducationFieldKey", Int64.Type}, {"BusinessTravelKey", Int64.Type}
+				        }
+				    )
+				in
+				    TypedKeys
+
+	annotation PBI_ResultType = Table
+

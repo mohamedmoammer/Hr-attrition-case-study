@@ -1,0 +1,283 @@
+table _Measures
+	lineageTag: cfa20a0b-3ef4-502a-bd0a-31ffae8ea03f
+
+	/// Headcount in the current filter context.
+	measure 'Total Employees' =
+			VAR EmployeeRows = COUNTROWS ( FactEmployee )
+			RETURN
+			    EmployeeRows
+		formatString: #,0
+		lineageTag: 7849381f-967d-5cd6-ab9c-3beb4b3f633e
+
+	/// Employees who left (AttritionFlag = 1).
+	measure 'Attrition Count' =
+			VAR LeftEmployees =
+			    CALCULATE ( COUNTROWS ( FactEmployee ), FactEmployee[AttritionFlag] = 1 )
+			RETURN
+			    COALESCE ( LeftEmployees, 0 )
+		formatString: #,0
+		lineageTag: 6303c258-1e78-589e-9c1d-de871a09ce8f
+
+	/// Employees still with the company.
+	measure 'Active Employees' =
+			VAR TotalHeadcount = [Total Employees]
+			VAR Leavers = [Attrition Count]
+			RETURN
+			    TotalHeadcount - Leavers
+		formatString: #,0
+		lineageTag: 38dd72be-f67d-5f7f-8006-6060f13f36d0
+
+	/// Leavers divided by headcount.
+	measure 'Attrition Rate %' =
+			VAR Leavers = [Attrition Count]
+			VAR TotalHeadcount = [Total Employees]
+			RETURN
+			    DIVIDE ( Leavers, TotalHeadcount )
+		formatString: 0.0%
+		lineageTag: c5ac1738-b5e6-53e4-82d8-28172cd8fc98
+
+	/// 1 minus attrition rate.
+	measure 'Retention Rate %' =
+			VAR Rate = [Attrition Rate %]
+			RETURN
+			    IF ( NOT ISBLANK ( Rate ), 1 - Rate )
+		formatString: 0.0%
+		lineageTag: 57fea20f-d529-57ec-a15d-65fa594788b1
+
+	/// Benchmark that ignores all filters.
+	measure 'Company Attrition Rate %' =
+			VAR AllLeavers = CALCULATE ( [Attrition Count], REMOVEFILTERS () )
+			VAR AllEmployees = CALCULATE ( [Total Employees], REMOVEFILTERS () )
+			RETURN
+			    DIVIDE ( AllLeavers, AllEmployees )
+		formatString: 0.0%
+		lineageTag: 4731ffc8-e20a-5681-9908-0983364ea7fa
+
+	/// Positive = group loses people faster than the company.
+	measure 'Attrition Rate vs Company (pp)' =
+			VAR GroupRate = [Attrition Rate %]
+			VAR Benchmark = [Company Attrition Rate %]
+			RETURN
+			    IF ( NOT ISBLANK ( GroupRate ), GroupRate - Benchmark )
+		formatString: +0.0%;-0.0%;0.0%
+		lineageTag: 7b0c14ca-22b4-58ce-8598-2c15f8cec1e2
+
+	/// Hex colour for conditional formatting.
+	measure 'Attrition Rate Color' =
+			VAR GroupRate = [Attrition Rate %]
+			VAR Benchmark = [Company Attrition Rate %]
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        ISBLANK ( GroupRate ), BLANK (),
+			        GroupRate >= Benchmark * 1.5, "#D64545",
+			        GroupRate > Benchmark, "#E8A33D",
+			        "#3A8D5C"
+			    )
+		lineageTag: c7916d93-40fc-519d-80ef-d94dcc4383e2
+
+	/// Attrition rate among overtime workers.
+	measure 'Overtime Attrition Rate %' =
+			VAR Result =
+			    CALCULATE ( [Attrition Rate %], FactEmployee[OverTimeFlag] = 1 )
+			RETURN
+			    Result
+		formatString: 0.0%
+		lineageTag: f6a36ad2-f8d5-53d3-b462-637c97b717ea
+
+	/// Attrition rate among non-overtime workers.
+	measure 'No Overtime Attrition Rate %' =
+			VAR Result =
+			    CALCULATE ( [Attrition Rate %], FactEmployee[OverTimeFlag] = 0 )
+			RETURN
+			    Result
+		formatString: 0.0%
+		lineageTag: f2e702a9-6dd5-5404-b117-b900fbb761f0
+
+	/// How many times more often overtime workers leave.
+	measure 'Overtime Risk Multiplier' =
+			VAR WithOT = [Overtime Attrition Rate %]
+			VAR WithoutOT = [No Overtime Attrition Rate %]
+			RETURN
+			    DIVIDE ( WithOT, WithoutOT )
+		formatString: 0.0x
+		lineageTag: ea5de9e8-c5be-5486-a273-f0208ad387d8
+
+	/// Average monthly income.
+	measure 'Avg Monthly Income' =
+			VAR Result = AVERAGE ( FactEmployee[MonthlyIncome] )
+			RETURN
+			    Result
+		formatString: #,0
+		lineageTag: 2d52a9fa-6846-5313-951b-1a5573c1e735
+
+	/// Average income of leavers.
+	measure 'Avg Income - Left' =
+			VAR Result =
+			    CALCULATE ( [Avg Monthly Income], FactEmployee[AttritionFlag] = 1 )
+			RETURN
+			    Result
+		formatString: #,0
+		lineageTag: 1f957868-1f9e-5424-9932-77798f297be9
+
+	/// Average income of stayers.
+	measure 'Avg Income - Stayed' =
+			VAR Result =
+			    CALCULATE ( [Avg Monthly Income], FactEmployee[AttritionFlag] = 0 )
+			RETURN
+			    Result
+		formatString: #,0
+		lineageTag: 0ec5eb18-4317-5ff9-a7d4-efde9c5b4d0f
+
+	/// Relative income gap of leavers vs stayers.
+	measure 'Income Gap Left vs Stayed %' =
+			VAR IncomeLeft = [Avg Income - Left]
+			VAR IncomeStayed = [Avg Income - Stayed]
+			RETURN
+			    DIVIDE ( IncomeLeft - IncomeStayed, IncomeStayed )
+		formatString: +0.0%;-0.0%;0.0%
+		lineageTag: d703d7f0-2784-5dfc-a6bf-4f9c2b661d23
+
+	/// Leavers with 2 or fewer years at the company.
+	measure 'Early Attrition Count' =
+			VAR EarlyLeavers =
+			    CALCULATE ( [Attrition Count], FactEmployee[YearsAtCompany] <= 2 )
+			RETURN
+			    COALESCE ( EarlyLeavers, 0 )
+		formatString: #,0
+		lineageTag: 3da5da78-c440-5474-9d61-2055c5ec4141
+
+	/// Share of leavers who left within 2 years.
+	measure 'Early Attrition Share %' =
+			VAR EarlyLeavers = [Early Attrition Count]
+			VAR AllLeavers = [Attrition Count]
+			RETURN
+			    DIVIDE ( EarlyLeavers, AllLeavers )
+		formatString: 0.0%
+		lineageTag: 7448538d-8f9e-5ef1-b11c-553e0f0d65af
+
+	/// Average years at company of leavers.
+	measure 'Avg Tenure - Left' =
+			VAR Result =
+			    CALCULATE ( AVERAGE ( FactEmployee[YearsAtCompany] ), FactEmployee[AttritionFlag] = 1 )
+			RETURN
+			    Result
+		formatString: 0.0
+		lineageTag: 454b1ec9-1288-54f6-9199-bda0cafb4214
+
+	/// ASSUMPTION: replacement cost = 50% of annual salary of each leaver.
+	measure 'Estimated Attrition Cost' =
+			VAR ReplacementCostFactor = 0.5
+			VAR AnnualSalaryOfLeavers =
+			    CALCULATE (
+			        SUMX ( FactEmployee, FactEmployee[MonthlyIncome] * 12 ),
+			        FactEmployee[AttritionFlag] = 1
+			    )
+			RETURN
+			    AnnualSalaryOfLeavers * ReplacementCostFactor
+		formatString: #,0
+		lineageTag: daf18f55-7a43-5399-9807-b1bcec1d1933
+
+	/// Current employees with risk score 4 or more.
+	measure 'High Risk Active Employees' =
+			VAR RiskThreshold = 4
+			VAR AtRisk =
+			    FILTER (
+			        FactEmployee,
+			        FactEmployee[AttritionFlag] = 0
+			            && FactEmployee[Risk Score] >= RiskThreshold
+			    )
+			RETURN
+			    COALESCE ( COUNTROWS ( AtRisk ), 0 )
+		formatString: #,0
+		lineageTag: 97622fd1-b12e-5ff5-9618-ac475292a3a2
+
+	/// Actual attrition among employees scoring 4+.
+	measure 'Attrition Rate - High Risk Group %' =
+			VAR RiskThreshold = 4
+			VAR Result =
+			    CALCULATE ( [Attrition Rate %], FactEmployee[Risk Score] >= RiskThreshold )
+			RETURN
+			    Result
+		formatString: 0.0%
+		lineageTag: c71ca56d-c79b-54b1-a04a-22d192a3a53c
+
+	/// Risk score of the employee in context (for tables).
+	measure 'Employee Risk Score' =
+			VAR Score = MAX ( FactEmployee[Risk Score] )
+			RETURN
+			    Score
+		formatString: 0
+		lineageTag: d859033f-19f3-5184-96ca-d50b9b535f63
+
+	/// Employees above/below the 1.5 x IQR income fences.
+	measure 'Income Outlier Count' =
+			VAR Q1 = PERCENTILE.INC ( FactEmployee[MonthlyIncome], 0.25 )
+			VAR Q3 = PERCENTILE.INC ( FactEmployee[MonthlyIncome], 0.75 )
+			VAR IQR = Q3 - Q1
+			VAR UpperFence = Q3 + 1.5 * IQR
+			VAR LowerFence = Q1 - 1.5 * IQR
+			VAR Outliers =
+			    FILTER (
+			        FactEmployee,
+			        FactEmployee[MonthlyIncome] > UpperFence
+			            || FactEmployee[MonthlyIncome] < LowerFence
+			    )
+			RETURN
+			    COALESCE ( COUNTROWS ( Outliers ), 0 )
+		formatString: #,0
+		lineageTag: 6e48ff65-f48b-5878-b520-7446d4cbf918
+
+	/// Q3 + 1.5 x IQR of monthly income.
+	measure 'Income Upper Fence' =
+			VAR Q1 = PERCENTILE.INC ( FactEmployee[MonthlyIncome], 0.25 )
+			VAR Q3 = PERCENTILE.INC ( FactEmployee[MonthlyIncome], 0.75 )
+			RETURN
+			    Q3 + 1.5 * ( Q3 - Q1 )
+		formatString: #,0
+		lineageTag: 65e855e9-c6b9-5d22-901a-70b8fa3ecbbc
+
+	/// Rank of the job role by attrition rate.
+	measure 'Job Role Attrition Rank' =
+			VAR IsSingleRole = HASONEVALUE ( DimJobRole[JobRole] )
+			VAR RankValue =
+			    RANKX ( ALLSELECTED ( DimJobRole[JobRole] ), [Attrition Rate %], , DESC, DENSE )
+			RETURN
+			    IF ( IsSingleRole, RankValue )
+		formatString: 0
+		lineageTag: be526d53-17b4-55ff-a10e-410785d5d2f2
+
+	/// Dynamic title text.
+	measure 'Top Attrition Role Text' =
+			VAR TopRole =
+			    TOPN ( 1, ALLSELECTED ( DimJobRole[JobRole] ), [Attrition Rate %], DESC )
+			VAR RoleName = MAXX ( TopRole, DimJobRole[JobRole] )
+			VAR RoleRate = MAXX ( TopRole, [Attrition Rate %] )
+			RETURN
+			    "Highest attrition: " & RoleName & " (" & FORMAT ( RoleRate, "0.0%" ) & ")"
+		lineageTag: 0e0f70b5-c71a-5d28-a0d3-c439ce962061
+
+	/// Dynamic subtitle text.
+	measure 'Dashboard Subtitle' =
+			VAR Leavers = [Attrition Count]
+			VAR Headcount = [Total Employees]
+			VAR Rate = [Attrition Rate %]
+			RETURN
+			    FORMAT ( Leavers, "#,0" ) & " of " & FORMAT ( Headcount, "#,0" )
+			        & " employees left (" & FORMAT ( Rate, "0.0%" ) & ")"
+		lineageTag: 4e07cbef-6113-5423-a8c2-69ff8b5a5452
+
+	column Value
+		dataType: string
+		isHidden
+		lineageTag: 678e7c0f-3b77-5925-9ed9-b68a05410eca
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Value]
+
+	partition _Measures = calculated
+		mode: import
+		source = {BLANK()}
+
+	annotation PBI_Id = 839736410b035cbebeece56e7d219110
+

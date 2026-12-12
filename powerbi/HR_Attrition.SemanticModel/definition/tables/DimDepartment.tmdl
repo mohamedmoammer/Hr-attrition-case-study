@@ -1,0 +1,35 @@
+table DimDepartment
+	lineageTag: 1aac51a2-b1b6-5239-a856-a7313346bc9b
+
+	column DepartmentKey
+		dataType: int64
+		isHidden
+		lineageTag: c023e18a-79ba-5ed0-b965-28cb86ea6289
+		summarizeBy: none
+		sourceColumn: DepartmentKey
+
+		annotation SummarizationSetBy = User
+
+	column Department
+		dataType: string
+		lineageTag: 369518d6-02ff-5e3d-a080-0a59b2847979
+		summarizeBy: none
+		sourceColumn: Department
+
+		annotation SummarizationSetBy = User
+
+	partition DimDepartment = m
+		mode: import
+		source =
+				let
+				    Source = HR_Raw,
+				    KeptColumn = Table.SelectColumns(Source, {"Department"}),
+				    UniqueRows = Table.Distinct(KeptColumn),
+				    Sorted = Table.Sort(UniqueRows, {{"Department", Order.Ascending}}),
+				    AddedKey = Table.AddIndexColumn(Sorted, "DepartmentKey", 1, 1, Int64.Type),
+				    Reordered = Table.ReorderColumns(AddedKey, {"DepartmentKey", "Department"})
+				in
+				    Reordered
+
+	annotation PBI_ResultType = Table
+

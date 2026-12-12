@@ -1,0 +1,22 @@
+relationship 408e9e1c-23a3-5af6-9ef1-e37bbc9bca66
+	fromColumn: FactEmployee.DepartmentKey
+	toColumn: DimDepartment.DepartmentKey
+
+relationship f91340bc-a89f-5e40-8636-6c034c0339f3
+	fromColumn: FactEmployee.JobRoleKey
+	toColumn: DimJobRole.JobRoleKey
+
+relationship 5ac72a42-ae5c-5cdd-a142-59e2453c3d3e
+	fromColumn: FactEmployee.EducationFieldKey
+	toColumn: DimEducationField.EducationFieldKey
+
+relationship 2bcec875-0ac2-50e5-9485-920594283d83
+	fromColumn: FactEmployee.BusinessTravelKey
+	toColumn: DimBusinessTravel.BusinessTravelKey
+
+relationship fdfaa471-4e63-59bb-ae7a-66f0d7374219
+	crossFilteringBehavior: bothDirections
+	fromCardinality: one
+	fromColumn: FactEmployee.EmployeeNumber
+	toColumn: DimEmployee.EmployeeNumber
+

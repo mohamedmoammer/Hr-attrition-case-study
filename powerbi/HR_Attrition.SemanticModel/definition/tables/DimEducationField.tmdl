@@ -1,0 +1,35 @@
+table DimEducationField
+	lineageTag: d0ab2e02-6069-5ba5-ae7f-9a7e09ab53fe
+
+	column EducationFieldKey
+		dataType: int64
+		isHidden
+		lineageTag: 8e28ff26-25be-5f6d-a34e-abea09b75d7a
+		summarizeBy: none
+		sourceColumn: EducationFieldKey
+
+		annotation SummarizationSetBy = User
+
+	column EducationField
+		dataType: string
+		lineageTag: 60a14634-2144-5e79-aa91-5d9db15a196a
+		summarizeBy: none
+		sourceColumn: EducationField
+
+		annotation SummarizationSetBy = User
+
+	partition DimEducationField = m
+		mode: import
+		source =
+				let
+				    Source = HR_Raw,
+				    KeptColumn = Table.SelectColumns(Source, {"EducationField"}),
+				    UniqueRows = Table.Distinct(KeptColumn),
+				    Sorted = Table.Sort(UniqueRows, {{"EducationField", Order.Ascending}}),
+				    AddedKey = Table.AddIndexColumn(Sorted, "EducationFieldKey", 1, 1, Int64.Type),
+				    Reordered = Table.ReorderColumns(AddedKey, {"EducationFieldKey", "EducationField"})
+				in
+				    Reordered
+
+	annotation PBI_ResultType = Table
+

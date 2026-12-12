@@ -1,0 +1,51 @@
+table DimJobRole
+	lineageTag: 92c8c4c2-38fd-5f8f-abfb-19b684a535c9
+
+	column JobRoleKey
+		dataType: int64
+		isHidden
+		lineageTag: 705f7b44-1ca5-5146-81b2-fa068466cb78
+		summarizeBy: none
+		sourceColumn: JobRoleKey
+
+		annotation SummarizationSetBy = User
+
+	column JobRole
+		dataType: string
+		lineageTag: e60a0073-aa1e-50bd-b31b-926fc1724152
+		summarizeBy: none
+		sourceColumn: JobRole
+
+		annotation SummarizationSetBy = User
+
+	column RoleType
+		dataType: string
+		lineageTag: 7a98730c-2d19-5359-9fdb-17bfddc2a4a1
+		summarizeBy: none
+		sourceColumn: RoleType
+
+		annotation SummarizationSetBy = User
+
+	partition DimJobRole = m
+		mode: import
+		source =
+				let
+				    Source = HR_Raw,
+				    KeptColumns = Table.SelectColumns(Source, {"JobRole"}),
+				    UniqueRows = Table.Distinct(KeptColumns),
+				    Sorted = Table.Sort(UniqueRows, {{"JobRole", Order.Ascending}}),
+				    AddedKey = Table.AddIndexColumn(Sorted, "JobRoleKey", 1, 1, Int64.Type),
+				    AddedRoleType = Table.AddColumn(
+				        AddedKey,
+				        "RoleType",
+				        each if List.Contains({"Manager", "Research Director", "Manufacturing Director"}, [JobRole])
+				             then "Leadership"
+				             else "Individual Contributor",
+				        type text
+				    ),
+				    Reordered = Table.ReorderColumns(AddedRoleType, {"JobRoleKey", "JobRole", "RoleType"})
+				in
+				    Reordered
+
+	annotation PBI_ResultType = Table
+

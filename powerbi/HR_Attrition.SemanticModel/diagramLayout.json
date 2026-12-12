@@ -1,0 +1,113 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 857.49379960946362,
+            "y": 272.94661281376887
+          },
+          "nodeIndex": "_Measures",
+          "nodeLineageTag": "cfa20a0b-3ef4-502a-bd0a-31ffae8ea03f",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 336.39832843413427,
+            "y": -50
+          },
+          "nodeIndex": "DimBusinessTravel",
+          "nodeLineageTag": "02352f4c-edb8-5e4a-90ad-4842e99eea3c",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 50,
+            "y": 170.04737245850765
+          },
+          "nodeIndex": "DimDepartment",
+          "nodeLineageTag": "1aac51a2-b1b6-5239-a856-a7313346bc9b",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 623.49379960946385,
+            "y": 131.80054760759867
+          },
+          "nodeIndex": "DimEducationField",
+          "nodeLineageTag": "d0ab2e02-6069-5ba5-ae7f-9a7e09ab53fe",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 623.42207039331663,
+            "y": 495.8932256275375
+          },
+          "nodeIndex": "DimEmployee",
+          "nodeLineageTag": "30a724f4-e165-577f-b38e-50fdcf27a83b",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 184.5940916831463,
+            "y": 531.79066892652236
+          },
+          "nodeIndex": "DimJobRole",
+          "nodeLineageTag": "92c8c4c2-38fd-5f8f-abfb-19b684a535c9",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 336.428975968498,
+            "y": 178.82545109230955
+          },
+          "nodeIndex": "FactEmployee",
+          "nodeLineageTag": "3ce08031-c6ef-5046-b3ba-b4c533615095",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "All tables",
+      "zoomValue": 100,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "All tables",
+  "defaultDiagram": "All tables"
+}

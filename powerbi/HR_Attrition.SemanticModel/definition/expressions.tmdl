@@ -1,0 +1,70 @@
+expression DataFilePath = "C:\Users\Lenovo\OneDrive\Desktop\Claude Project\GBS BI HUB - BI Developer - HR Attrition Case Study (1).xlsx" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: a3aa93de-3ec4-5d78-a70c-3d3b85084da7
+
+	annotation PBI_ResultType = Text
+
+expression HR_Raw =
+		let
+		    FilePath = DataFilePath,
+		    Source = Excel.Workbook(File.Contents(FilePath), null, true),
+		    RawSheet = Source{[Item = "WA_Fn-UseC_-HR-Employee-Attriti", Kind = "Sheet"]}[Data],
+		    PromotedHeaders = Table.PromoteHeaders(RawSheet, [PromoteAllScalars = true]),
+		    RemovedUseless = Table.RemoveColumns(
+		        PromotedHeaders,
+		        {"EmployeeCount", "Over18", "StandardHours", "DailyRate", "HourlyRate", "MonthlyRate"}
+		    ),
+		    ChangedTypes = Table.TransformColumnTypes(
+		        RemovedUseless,
+		        {
+		            {"EmployeeNumber", Int64.Type},
+		            {"Age", Int64.Type},
+		            {"Attrition", type text},
+		            {"BusinessTravel", type text},
+		            {"Department", type text},
+		            {"DistanceFromHome", Int64.Type},
+		            {"Education", Int64.Type},
+		            {"EducationField", type text},
+		            {"EnvironmentSatisfaction", Int64.Type},
+		            {"Gender", type text},
+		            {"JobInvolvement", Int64.Type},
+		            {"JobLevel", Int64.Type},
+		            {"JobRole", type text},
+		            {"JobSatisfaction", Int64.Type},
+		            {"MaritalStatus", type text},
+		            {"MonthlyIncome", Int64.Type},
+		            {"NumCompaniesWorked", Int64.Type},
+		            {"OverTime", type text},
+		            {"PercentSalaryHike", Int64.Type},
+		            {"PerformanceRating", Int64.Type},
+		            {"RelationshipSatisfaction", Int64.Type},
+		            {"StockOptionLevel", Int64.Type},
+		            {"TotalWorkingYears", Int64.Type},
+		            {"TrainingTimesLastYear", Int64.Type},
+		            {"WorkLifeBalance", Int64.Type},
+		            {"YearsAtCompany", Int64.Type},
+		            {"YearsInCurrentRole", Int64.Type},
+		            {"YearsSinceLastPromotion", Int64.Type},
+		            {"YearsWithCurrManager", Int64.Type}
+		        }
+		    ),
+		    Trimmed = Table.TransformColumns(
+		        ChangedTypes,
+		        {
+		            {"Attrition", Text.Trim, type text},
+		            {"BusinessTravel", Text.Trim, type text},
+		            {"Department", Text.Trim, type text},
+		            {"EducationField", Text.Trim, type text},
+		            {"Gender", Text.Trim, type text},
+		            {"JobRole", Text.Trim, type text},
+		            {"MaritalStatus", Text.Trim, type text},
+		            {"OverTime", Text.Trim, type text}
+		        }
+		    )
+		in
+		    Trimmed
+	lineageTag: fcdc6ade-0043-5329-95ec-b7e9d37c55b5
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
