@@ -1,0 +1,11 @@
+**/.pbi/localSettings.json
+.DS_Store
+Thumbs.db
+desktop.ini
+_pycache_/
+*.py[cod]
+.venv/
+venv/
+*.pbix
+*.pbix.bak
+*.pbids
